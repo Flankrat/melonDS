@@ -207,6 +207,11 @@ if (WIN32)
 
     if (PORTABLE)
         target_compile_definitions(melonDS PRIVATE WIN32_PORTABLE)
+
+        # a portable build looks for translations next to the executable
+        add_custom_command(TARGET melonDS POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_SOURCE_DIR}/translations" "$<TARGET_FILE_DIR:melonDS>/translations")
     endif()
 
     string(REPLACE . , MELON_RC_VERSION ${melonDS_VERSION})

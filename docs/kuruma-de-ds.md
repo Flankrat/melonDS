@@ -46,6 +46,18 @@ BPS, IPS and xdelta patches work. A BPS patch says which ROM it is for. The othe
 their file name has to start with the game code and a dash (`UZCJ-english.xdelta`);
 installing one with the game open names it that way.
 
+### The English translation
+
+`translations/kuruma-en.bps` is an English patch for the Japanese version of the game. The
+Windows download has it installed already, and so do portable Windows builds made from this
+source. Anywhere else, install it from the menu above. The game is not included; you need
+your own dump.
+
+It covers the menus, messages, the hosts' conversation and place names. The quizzes, the
+sightseeing guides, song lyrics, staff credits, the title logo and some picture labels are
+still in Japanese. The voices are the original ones. Its letters are drawn from Liberation
+Sans Narrow.
+
 ## Tests
 
 Configure with `-DBUILD_KURUMA_TESTS=ON` and run `kuruma-tests`. No ROM is needed.

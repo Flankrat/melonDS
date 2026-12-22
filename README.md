@@ -1,3 +1,43 @@
+# melonDS for Kuruma de DS
+
+A version of the [melonDS](https://github.com/melonDS-emu/melonDS) Nintendo DS emulator that can play
+**クルマでDS (Kuruma de DS)**, with an **English translation** included.
+
+### Why this exists
+
+Kuruma de DS is a rare game that almost nobody has heard of. It was only made for Japan, and it was
+made to be played in a car: its cartridge has a Bluetooth chip that connects to the car's navigation
+unit, and the game follows the real drive. It shows the map, talks about the towns you pass, and asks
+quizzes about them.
+
+That also makes it easy to lose. Without the right navigation unit most of the game can't be reached,
+even on a real DS with a real cartridge. This project was made so that it can still be played, by
+anyone, in a language more people can read. The emulator pretends to be the car.
+
+### What it adds to melonDS
+
+* **A car navigation (GPS) window.** Choose any place in Japan from a list, by coordinates or on a map,
+  set a speed and a direction, and the game drives there.
+* **Translation patches.** They are applied as a game loads, without changing your ROM. BPS, IPS and
+  xdelta files work, for any DS game.
+* **An English translation of Kuruma de DS**, in [translations](./translations).
+
+### Get it
+
+1. Download the Windows version from [Releases](https://github.com/Flankrat/melonDS/releases) and unzip it.
+   The translation is already installed.
+2. Start `melonDS.exe` and open your own dump of the game. **The game is not included.**
+3. In the game, register the car navi under Settings > Navi Setup.
+4. In melonDS, open **System > Car navigation (GPS)...**, choose a place, and start an outing by car.
+
+[The guide](./docs/kuruma-de-ds.md) has the details: what is and isn't translated, known limits, and
+credits. On Linux and macOS, [build it from source](./BUILD.md).
+
+This is an unofficial fork. Please report problems with it here and not to the melonDS team. It isn't
+affiliated with Nintendo. The rest of this page is melonDS's own README.
+
+<hr>
+
 <p align="center"><img src="https://raw.githubusercontent.com/melonDS-emu/melonDS/master/res/icon/melon_128x128.png"></p>
 <h2 align="center"><b>melonDS</b></h2>
 <p align="center">
@@ -16,11 +56,6 @@ DS emulator, sorta
 
 The goal is to do things right and fast, akin to blargSNES (but hopefully better). But also to, you know, have a fun challenge :)
 <hr>
-
-## This fork
-
-Plays クルマでDS (Kuruma de DS) with an emulated car navigation unit whose location you choose, and
-applies translation patches as games load. See [docs/kuruma-de-ds.md](./docs/kuruma-de-ds.md).
 
 ## How to use
 
