@@ -32,6 +32,7 @@
 #include "Config.h"
 #include "SaveManager.h"
 #include "PokeTypeBindings.h"
+#include "CarNaviLink.h"
 
 const int kMaxWindows = 4;
 
@@ -172,6 +173,10 @@ public:
     int micReadInput(melonDS::s16* data, int maxlength);
 
     QMutex renderLock;
+
+    CarNaviLink carNavi;
+    /// Put carNavi's settings in localCfg.
+    void saveCarNavi();
 
     PokeTypeBindings pokeTypeBindings;
 

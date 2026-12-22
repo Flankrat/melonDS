@@ -181,6 +181,8 @@ void EmuInstance::audioCallback(void* data, Uint8* stream, int len)
         return;
     }
 
+    inst->carNavi.MixAudio((s16*) stream, num_in, inst->audioFreq);
+
     if (inst->audioVolume < 256)
     {
         s16* samples = (s16*) stream;

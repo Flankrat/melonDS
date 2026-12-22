@@ -17,6 +17,11 @@ DS emulator, sorta
 The goal is to do things right and fast, akin to blargSNES (but hopefully better). But also to, you know, have a fun challenge :)
 <hr>
 
+## This fork
+
+Plays クルマでDS (Kuruma de DS) with an emulated car navigation unit whose location you choose, and
+applies translation patches as games load. See [docs/kuruma-de-ds.md](./docs/kuruma-de-ds.md).
+
 ## How to use
 
 Firmware boot (not direct boot) requires a BIOS/firmware dump from an original DS or DS Lite.

@@ -257,6 +257,7 @@ public:
     QAction* actFrameStep;
     QAction* actPowerManagement;
     QAction* actDateTime;
+    QAction* actCarNavi;
     QAction* actEnableCheats;
     QAction* actSetupCheats;
     QAction* actPokeTypeKeyboard;

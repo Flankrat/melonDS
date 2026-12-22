@@ -36,6 +36,10 @@ set(SOURCES_QT_SDL
     TitleManagerDialog.cpp
     Translations.h
     Translations.cpp
+    CarNaviLink.h
+    CarNaviLink.cpp
+    CarNaviDialog.h
+    CarNaviDialog.cpp
     OSD_shaders.h
     font.h
     Platform.cpp

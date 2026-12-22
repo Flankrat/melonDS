@@ -107,6 +107,7 @@ DefaultList<bool> DefaultBools =
     {"Instance*.Window*.ShowOSD", true},
     {"Emu.DirectBoot", true},
     {"Emu.UseTranslations", true},
+    {"Instance*.CarNavi.Power", true},
     {"Instance*.DS.Battery.LevelOkay", true},
     {"Instance*.DSi.Battery.Charging", true},
 #ifdef JIT_ENABLED
@@ -135,6 +136,8 @@ DefaultList<double> DefaultDoubles =
     {"TargetFPS", 60.0},
     {"FastForwardFPS", 1000.0},
     {"SlowmoFPS", 30.0},
+    {"Instance*.CarNavi.Latitude", 35.681236},
+    {"Instance*.CarNavi.Longitude", 139.767125},
 };
 
 LegacyEntry LegacyFile[] =

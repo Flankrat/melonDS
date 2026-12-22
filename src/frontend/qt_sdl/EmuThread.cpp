@@ -299,6 +299,8 @@ void EmuThread::run()
             emuInstance->syncRTC();
 
 
+            emuInstance->carNavi.Update(*emuInstance->nds);
+
             // emulate
             u32 nlines;
             if (emuInstance->nds->GPU.GetRenderer().NeedsShaderCompile())

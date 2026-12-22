@@ -74,6 +74,7 @@
 #include "CameraManager.h"
 #include "Window.h"
 #include "Translations.h"
+#include "CarNaviDialog.h"
 #include "AboutDialog.h"
 
 using namespace melonDS;
@@ -405,6 +406,8 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
             actDateTime = menu->addAction("Date and time");
             connect(actDateTime, &QAction::triggered, this, &MainWindow::onOpenDateTime);
 
+            actCarNavi = menu->addAction("Car navigation (GPS)...");
+            connect(actCarNavi, &QAction::triggered, this, [this]() { CarNaviDialog::openDlg(this); });
 
             menu->addSeparator();
 

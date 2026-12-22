@@ -129,6 +129,14 @@ EmuInstance::EmuInstance(int inst) : deleting(false),
     nds = nullptr;
     //updateConsole();
 
+    {
+        NDSCart::NaviPosition position;
+        position.Latitude = localCfg.GetDouble("CarNavi.Latitude");
+        position.Longitude = localCfg.GetDouble("CarNavi.Longitude");
+        position.Heading = (u32)localCfg.GetInt("CarNavi.Heading") % 360;
+        carNavi.Set(localCfg.GetBool("CarNavi.Power"), position);
+    }
+
     audioInit();
     inputInit();
 
@@ -175,6 +183,7 @@ EmuInstance::~EmuInstance()
     {
         saveRTCData();
         delete nds;
+        nds = nullptr;
     }
 }
 
@@ -2015,6 +2024,18 @@ void EmuInstance::ejectCart()
 bool EmuInstance::cartInserted()
 {
     return cartType != -1;
+}
+
+void EmuInstance::saveCarNavi()
+{
+    bool powered;
+    NDSCart::NaviPosition position;
+    carNavi.Get(powered, position);
+    localCfg.SetBool("CarNavi.Power", powered);
+    localCfg.SetDouble("CarNavi.Latitude", position.Latitude);
+    localCfg.SetDouble("CarNavi.Longitude", position.Longitude);
+    localCfg.SetInt("CarNavi.Heading", (int)position.Heading);  // not the speed: start parked
+    Config::Save();
 }
 
 bool EmuInstance::pokeTypeKeyboardSupported()
