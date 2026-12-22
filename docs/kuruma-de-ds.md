@@ -53,10 +53,18 @@ Windows download has it installed already, and so do portable Windows builds mad
 source. Anywhere else, install it from the menu above. The game is not included; you need
 your own dump.
 
-It covers the menus, messages, the hosts' conversation and place names. The quizzes, the
-sightseeing guides, song lyrics, staff credits, the title logo and some picture labels are
-still in Japanese. The voices are the original ones. Its letters are drawn from Liberation
-Sans Narrow.
+It covers the menus, messages, the hosts' conversation, all 12,751 quizzes, all 1,612
+sightseeing guides, place names, and the lettering on signs, buttons and panels. Still in
+Japanese are the lyrics of the songs the hosts can sing, the staff credits (the readings of the
+names aren't known for sure), the title logo, and the names on the map pictures. The voices
+are the original ones.
+
+The translation was made with AI (Claude) and checked by program for length, missing entries
+and numbers, but nobody has read all of it. Many quizzes turn on Japanese puns; those are
+explained instead of replaced. Corrections are welcome. A quiz tells you what the game says,
+which was written in 2012 or before.
+
+Its letters are drawn from Liberation Sans Narrow and DejaVu Sans.
 
 ## Tests
 

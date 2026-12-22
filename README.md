@@ -20,7 +20,8 @@ anyone, in a language more people can read. The emulator pretends to be the car.
   set a speed and a direction, and the game drives there.
 * **Translation patches.** They are applied as a game loads, without changing your ROM. BPS, IPS and
   xdelta files work, for any DS game.
-* **An English translation of Kuruma de DS**, in [translations](./translations).
+* **An English translation of Kuruma de DS**, in [translations](./translations): menus, conversation,
+  signs, all 12,751 quizzes and all 1,612 sightseeing guides.
 
 ### Get it
 
