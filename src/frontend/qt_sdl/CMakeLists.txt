@@ -34,6 +34,8 @@ set(SOURCES_QT_SDL
     ROMInfoDialog.cpp
     RAMInfoDialog.cpp
     TitleManagerDialog.cpp
+    Translations.h
+    Translations.cpp
     OSD_shaders.h
     font.h
     Platform.cpp

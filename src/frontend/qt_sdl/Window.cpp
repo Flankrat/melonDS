@@ -73,6 +73,7 @@
 #include "ArchiveUtil.h"
 #include "CameraManager.h"
 #include "Window.h"
+#include "Translations.h"
 #include "AboutDialog.h"
 
 using namespace melonDS;
@@ -268,6 +269,24 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
             actEjectCart = menu->addAction("Eject cart");
             connect(actEjectCart, &QAction::triggered, this, &MainWindow::onEjectCart);
 
+            {
+                QMenu * submenu = menu->addMenu("Translations");
+
+                actInstallTranslation = submenu->addAction("Install translation...");
+                connect(actInstallTranslation, &QAction::triggered, this, &MainWindow::onInstallTranslation);
+
+                actUseTranslations = submenu->addAction("Use translations");
+                actUseTranslations->setCheckable(true);
+                actUseTranslations->setChecked(globalCfg.GetBool("Emu.UseTranslations"));
+                connect(actUseTranslations, &QAction::triggered, this, &MainWindow::onChangeUseTranslations);
+
+                QAction* act = submenu->addAction("Open translations folder");
+                connect(act, &QAction::triggered, this, []()
+                {
+                    QDesktopServices::openUrl(QUrl::fromLocalFile(Translations::Folder()));
+                });
+            }
+
             menu->addSeparator();
 
             actCurrentGBACart = menu->addAction("GBA slot: " + emuInstance->gbaCartLabel());
@@ -385,6 +404,7 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
 
             actDateTime = menu->addAction("Date and time");
             connect(actDateTime, &QAction::triggered, this, &MainWindow::onOpenDateTime);
+
 
             menu->addSeparator();
 
@@ -1489,6 +1509,37 @@ void MainWindow::onEjectCart()
 {
     emuThread->ejectCart(false);
     updateCartInserted(false);
+}
+
+void MainWindow::onInstallTranslation()
+{
+    QString file = QFileDialog::getOpenFileName(this, "Install translation", emuDirectory,
+        "Translation patches (*.bps *.ips *.xdelta *.xdelta3 *.vcdiff);;Any file (*.*)");
+    if (file.isEmpty())
+        return;
+
+    QString gamecode;
+    if (auto nds = emuInstance->getNDS())
+        if (auto cart = nds->NDSCartSlot.GetCart())
+            gamecode = QString::fromLatin1(cart->GetHeader().GameCode, 4);
+
+    QString error;
+    if (!Translations::Install(file, gamecode, error))
+    {
+        QMessageBox::critical(this, "melonDS", error);
+        return;
+    }
+
+    QMessageBox::information(this, "melonDS",
+        "Translation installed. It is used from the next time you open the game.");
+}
+
+void MainWindow::onChangeUseTranslations(bool checked)
+{
+    globalCfg.SetBool("Emu.UseTranslations", checked);
+    Config::Save();
+    if (emuInstance->cartInserted())
+        emuInstance->osdAddMessage(0, "Takes effect when you reopen the game");
 }
 
 void MainWindow::onInsertGBACart()

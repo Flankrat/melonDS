@@ -36,6 +36,7 @@
 #include "ArchiveUtil.h"
 #endif
 #include "EmuInstance.h"
+#include "Translations.h"
 #include "Config.h"
 #include "Platform.h"
 #include "Net.h"
@@ -1875,6 +1876,17 @@ bool EmuInstance::loadROM(QStringList filepath, bool reset, QString& errorstr)
     {
         errorstr = "Failed to load the DS ROM.";
         return false;
+    }
+
+    // The save file keeps the ROM's own name, so it is shared with the untranslated game.
+    if (globalCfg.GetBool("Emu.UseTranslations"))
+    {
+        QString warning;
+        QString name = Translations::Apply(filedata, filelen, warning);
+        if (!name.isEmpty())
+            osdAddMessage(0, "Translation: %s", name.toUtf8().constData());
+        else if (!warning.isEmpty())
+            osdAddMessage(0xFFA0A0, "Translation not applied: %s", warning.toUtf8().constData());
     }
 
     ndsSave = nullptr;

@@ -49,6 +49,8 @@ add_library(core STATIC
     PokeTypeKeyboard.cpp
     PokeTypeKeyboardLayout.cpp
     ROMList.h
+    ROMPatch.h
+    ROMPatch.cpp
     ROMList.cpp
     FreeBIOS.h
     FreeBIOS.cpp

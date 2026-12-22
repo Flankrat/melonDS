@@ -110,6 +110,8 @@ private slots:
     void onClearRecentFiles();
     void onBootFirmware();
     void onInsertCart();
+    void onInstallTranslation();
+    void onChangeUseTranslations(bool checked);
     void onEjectCart();
     void onInsertGBACart();
     void onInsertGBAAddon();
@@ -235,6 +237,8 @@ public:
     QAction* actBootFirmware;
     QAction* actCurrentCart;
     QAction* actInsertCart;
+    QAction* actInstallTranslation;
+    QAction* actUseTranslations;
     QAction* actEjectCart;
     QAction* actCurrentGBACart;
     QAction* actInsertGBACart;
