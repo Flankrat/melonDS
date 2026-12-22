@@ -76,6 +76,9 @@ add_library(core STATIC
     NDSCart/CartRetailIR.cpp
     NDSCart/CartRetailBT.cpp
     NDSCart/BTKeyboard.cpp
+    NDSCart/CartRetailNavi.cpp
+    NDSCart/BTSerialPeer.cpp
+    NDSCart/CarNavi.cpp
     NDSCart/CartSD.cpp
     NDSCart/CartHomebrew.cpp
     NDSCart/CartR4.cpp

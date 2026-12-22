@@ -147,6 +147,8 @@ public:
     /// Only the first slot has one; scheduling replaces a pending one.
     void ScheduleCartTimer(s32 delayCycles, u32 param) noexcept;
     void CancelCartTimer() noexcept;
+    /// Cycles until the scheduled event.
+    [[nodiscard]] s32 CartTimerRemaining() const noexcept;
 
 private:
     void CartTimer(u32 param);

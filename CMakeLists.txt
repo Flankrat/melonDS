@@ -105,6 +105,7 @@ endif()
 
 option(BUILD_QT_SDL "Build Qt/SDL frontend" ON)
 option(BUILD_POKETYPE_TESTS "Build the Typing Adventure keyboard tests" OFF)
+option(BUILD_KURUMA_TESTS "Build the Kuruma de DS cartridge and ROM patch tests" OFF)
 
 add_subdirectory(src)
 
@@ -134,4 +135,12 @@ if (BUILD_POKETYPE_TESTS)
     target_include_directories(poketype-tests PRIVATE
         src src/frontend/qt_sdl tests/poketype)
     target_link_libraries(poketype-tests PRIVATE core ${POKETYPE_TESTS_QT})
+endif()
+
+if (BUILD_KURUMA_TESTS)
+    add_executable(kuruma-tests
+        tests/kuruma/main.cpp
+        tests/poketype/PlatformStub.cpp)
+    target_include_directories(kuruma-tests PRIVATE src tests/poketype)
+    target_link_libraries(kuruma-tests PRIVATE core)
 endif()

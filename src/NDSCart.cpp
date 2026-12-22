@@ -33,6 +33,7 @@
 #include "NDSCart/CartRetailNAND.h"
 #include "NDSCart/CartRetailIR.h"
 #include "NDSCart/CartRetailBT.h"
+#include "NDSCart/CartRetailNavi.h"
 #include "NDSCart/CartHomebrew.h"
 #include "NDSCart/CartR4.h"
 
@@ -504,6 +505,8 @@ std::unique_ptr<CartCommon> ParseROM(std::unique_ptr<u8[]>&& romdata, u32 romlen
         cart = std::make_unique<CartRetailIR>(std::move(cartrom), cartromsize, cartid, irversion, badDSiDump, romparams, std::move(sram), sramlen, userdata);
     else if ((gamecode & 0xFFFFFF) == 0x505A55) // UZPx
         cart = std::make_unique<CartRetailBT>(std::move(cartrom), cartromsize, cartid, romparams, std::move(sram), sramlen, userdata);
+    else if ((gamecode & 0xFFFFFF) == 0x435A55) // UZCx
+        cart = std::make_unique<CartRetailNavi>(std::move(cartrom), cartromsize, cartid, romparams, std::move(sram), sramlen, userdata);
     else
         cart = std::make_unique<CartRetail>(std::move(cartrom), cartromsize, cartid, badDSiDump, romparams, std::move(sram), sramlen, userdata);
 
@@ -542,6 +545,8 @@ void NDSCartSlot::SetCart(std::unique_ptr<CartCommon>&& cart) noexcept
     // the BT controller signals the host via IREQ_MC, so it needs its slot
     if (Cart->Type() == CartType::RetailBT)
         static_cast<CartRetailBT*>(Cart.get())->SetSlot(this);
+    else if (Cart->Type() == CartType::RetailNavi)
+        static_cast<CartRetailNavi*>(Cart.get())->SetSlot(this);
 
     if (header.ARM9ROMOffset >= 0x4000 && header.ARM9ROMOffset < 0x8000)
     {
@@ -604,6 +609,8 @@ std::unique_ptr<CartCommon> NDSCartSlot::EjectCart() noexcept
     // the cart can outlive this slot: switching between DS and DSi replaces the console
     if (Cart->Type() == CartType::RetailBT)
         static_cast<CartRetailBT*>(Cart.get())->SetSlot(nullptr);
+    else if (Cart->Type() == CartType::RetailNavi)
+        static_cast<CartRetailNavi*>(Cart.get())->SetSlot(nullptr);
 
     CartActive = false;
     auto oldcart = std::move(Cart);
@@ -672,6 +679,8 @@ void NDSCartSlot::CartTimer(u32 param)
 {
     if (Cart && Cart->Type() == CartType::RetailBT)
         static_cast<CartRetailBT*>(Cart.get())->OnPageTimer(param);
+    else if (Cart && Cart->Type() == CartType::RetailNavi)
+        static_cast<CartRetailNavi*>(Cart.get())->OnTimer(param);
 }
 
 void NDSCartSlot::ScheduleCartTimer(s32 delayCycles, u32 param) noexcept
@@ -685,6 +694,13 @@ void NDSCartSlot::ScheduleCartTimer(s32 delayCycles, u32 param) noexcept
 void NDSCartSlot::CancelCartTimer() noexcept
 {
     NDS.CancelEvent(Event_CartBTKeyboardTimer);
+}
+
+s32 NDSCartSlot::CartTimerRemaining() const noexcept
+{
+    u64 now = NDS.GetSysClockCycles(0);
+    u64 then = NDS.SchedList[Event_CartBTKeyboardTimer].Timestamp;
+    return then > now ? (s32)(then - now) : 0;
 }
 
 void NDSCartSlot::UpdateCartState()
