@@ -21,7 +21,9 @@ anyone, in a language more people can read. The emulator pretends to be the car.
 * **Translation patches.** They are applied as a game loads, without changing your ROM. BPS, IPS and
   xdelta files work, for any DS game.
 * **An English translation of Kuruma de DS**, in [translations](./translations): menus, conversation,
-  signs, all 12,751 quizzes and all 1,612 sightseeing guides.
+  signs, songs, all 12,751 quizzes and all 1,612 sightseeing guides.
+* **Maps with English names.** The real maps of Japan the game drives on are drawn with their names in
+  Latin letters.
 
 ### Get it
 

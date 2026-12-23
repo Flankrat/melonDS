@@ -29,6 +29,12 @@ The game only knows Japan, so places outside it are not accepted.
 * Maps come from the Geospatial Information Authority of Japan (GSI) over the internet the
   first time you visit a place, and from the cache folder after that. Without a connection
   the game runs, with blank maps.
+* **Map names in English**, in the GPS window, is on by default. GSI's map pictures have
+  Japanese names painted in, so melonDS draws these maps itself from GSI's vector tiles and
+  spells the names out from the readings that come with them. Names without a reading are left
+  out, long vowels aren't marked, and small signs become words such as "Temple" or "Post".
+  Untick it for the original maps. Maps the game has already fetched stay as they are. The
+  vector tiles are an experimental service; if GSI ends it, the Japanese maps come back.
 * The game names the town you are in. It is worked out from the nearest town centre, so it
   can be off by one close to a boundary.
 * The voices are heard. Some music and sound effects were stored in the car's unit and not
@@ -54,10 +60,15 @@ source. Anywhere else, install it from the menu above. The game is not included;
 your own dump.
 
 It covers the menus, messages, the hosts' conversation, all 12,751 quizzes, all 1,612
-sightseeing guides, place names, and the lettering on signs, buttons and panels. Still in
-Japanese are the lyrics of the songs the hosts can sing, the staff credits (the readings of the
-names aren't known for sure), the title logo, and the names on the map pictures. The voices
-are the original ones.
+sightseeing guides, place names, the songs, the staff credits, the title logo, and the
+lettering on signs, buttons and panels. What stays Japanese is the voices, a few company and
+shop logos, and the characters you write names with.
+
+Seven songs are described instead of translated ("Sings ..."), because their words may still
+be under copyright. In the credits, most names are spelled as in the English credits of the
+same team's other games. For Miki Sawada, Tomoya Sugiyama, Misako Akaike, Mayuko Sato, Masao
+Yamamoto and Yutaka Haruki the reading is a guess. A save made before the patch keeps its
+Japanese car name; new ones start with an English one.
 
 The translation was made with AI (Claude) and checked by program for length, missing entries
 and numbers, but nobody has read all of it. Many quizzes turn on Japanese puns; those are
