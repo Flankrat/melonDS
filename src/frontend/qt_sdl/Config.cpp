@@ -108,6 +108,7 @@ DefaultList<bool> DefaultBools =
     {"Emu.DirectBoot", true},
     {"Emu.UseTranslations", true},
     {"Instance*.CarNavi.Power", true},
+    {"Instance*.CarNavi.EnglishMap", true},
     {"Instance*.DS.Battery.LevelOkay", true},
     {"Instance*.DSi.Battery.Charging", true},
 #ifdef JIT_ENABLED

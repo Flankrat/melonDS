@@ -135,6 +135,7 @@ EmuInstance::EmuInstance(int inst) : deleting(false),
         position.Longitude = localCfg.GetDouble("CarNavi.Longitude");
         position.Heading = (u32)localCfg.GetInt("CarNavi.Heading") % 360;
         carNavi.Set(localCfg.GetBool("CarNavi.Power"), position);
+        GSITiles::English = localCfg.GetBool("CarNavi.EnglishMap");
     }
 
     audioInit();

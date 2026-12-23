@@ -38,6 +38,8 @@ set(SOURCES_QT_SDL
     Translations.cpp
     CarNaviLink.h
     CarNaviLink.cpp
+    CarNaviMap.h
+    CarNaviMap.cpp
     CarNaviDialog.h
     CarNaviDialog.cpp
     OSD_shaders.h

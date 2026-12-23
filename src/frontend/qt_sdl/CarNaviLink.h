@@ -29,6 +29,7 @@
 #include <QObject>
 #include <QSet>
 
+#include "CarNaviMap.h"
 #include "NDSCart/CarNavi.h"
 
 class QNetworkAccessManager;
@@ -52,14 +53,27 @@ public:
     struct Key
     {
         int Z, X, Y;
-        bool operator==(const Key& o) const { return Z == o.Z && X == o.X && Y == o.Y; }
-        [[nodiscard]] quint64 Packed() const { return ((quint64)Z << 56) | ((quint64)X << 28) | (quint64)Y; }
+        bool English = false;           // names in Latin letters
+        bool operator==(const Key& o) const { return Z == o.Z && X == o.X && Y == o.Y && English == o.English; }
+        [[nodiscard]] quint64 Packed() const
+        {
+            return ((quint64)English << 63) | ((quint64)Z << 56) | ((quint64)X << 28) | (quint64)Y;
+        }
     };
+
+    /// Whether maps should come with names in Latin letters.
+    static bool English;
 
     enum class State { Ready, Loading, Missing };
 
+    struct Tile
+    {
+        QImage Picture;
+        std::vector<MapLabel> Labels;   // to be drawn over all tiles together
+    };
+
     /// Get a tile, or start loading it; Finished() follows.
-    State Get(const Key& key, QImage& tile);
+    State Get(const Key& key, Tile& tile);
 
 signals:
     void Finished(quint64 packedkey);
@@ -67,10 +81,14 @@ signals:
 private:
     GSITiles();
     [[nodiscard]] QString FileFor(const Key& key) const;
+    /// Which file of theirs has this tile, and whether we draw it ourselves.
+    static QString Source(const Key& key, bool& vector);
+    static bool Decode(const Key& key, const QByteArray& data, Tile& tile);
+    void Load(const Key& key, const Key& wanted);
 
     QNetworkAccessManager* Network;
     QString Folder;
-    QCache<quint64, QImage> Memory;
+    QCache<quint64, Tile> Memory;
     QSet<quint64> Loading;
     QHash<quint64, qint64> Failed;      // when; tried again after a while
 };
@@ -120,6 +138,7 @@ private:
     {
         quint64 ID = 0;                 // 0: none
         double Latitude = 0, Longitude = 0;
+        bool English = false;
         int X0 = 0, Y0 = 0, X1 = 0, Y1 = 0;
         QSet<quint64> Waiting;
     };

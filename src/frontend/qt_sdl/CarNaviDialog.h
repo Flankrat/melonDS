@@ -108,6 +108,7 @@ private:
     EmuInstance* emuInstance;
 
     QCheckBox* chkPower;
+    QCheckBox* chkEnglish;
     QComboBox* cbPlace;
     QDoubleSpinBox* spnLatitude;
     QDoubleSpinBox* spnLongitude;

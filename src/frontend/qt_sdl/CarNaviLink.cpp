@@ -28,6 +28,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QPainter>
 #include <QRunnable>
 #include <QSaveFile>
 #include <QSslSocket>
@@ -73,61 +74,103 @@ QString GSITiles::Attribution()
                           "Geospatial Information Authority of Japan");
 }
 
-QString GSITiles::FileFor(const Key& key) const
+bool GSITiles::English = false;
+
+// their maps with English names end here; from the next zoom on, the names in the vector tiles
+// are plenty enough to draw our own
+static constexpr int EnglishPictures = 11;
+static constexpr int VectorZoom = 16;           // the closest there is
+
+QString GSITiles::Source(const Key& key, bool& vector)
 {
-    return QStringLiteral("%1/%2/%3/%4.png").arg(Folder).arg(key.Z).arg(key.X).arg(key.Y);
+    vector = key.English && key.Z > EnglishPictures;
+    if (!vector)
+        return QStringLiteral("%1/%2/%3/%4.png").arg(QLatin1String(key.English ? "english" : "pale"))
+            .arg(key.Z).arg(key.X).arg(key.Y);
+    const int nearer = std::max(0, key.Z - VectorZoom);
+    return QStringLiteral("experimental_bvmap/%1/%2/%3.pbf").arg(key.Z - nearer).arg(key.X >> nearer).arg(key.Y >> nearer);
 }
 
-GSITiles::State GSITiles::Get(const Key& key, QImage& tile)
+QString GSITiles::FileFor(const Key& key) const
+{
+    bool vector;
+    const QString source = Source(key, vector);
+    // the ordinary ones have always been without a folder of their own
+    return Folder + "/" + (key.English ? source : source.mid(source.indexOf('/') + 1));
+}
+
+bool GSITiles::Decode(const Key& key, const QByteArray& data, Tile& tile)
+{
+    bool vector;
+    Source(key, vector);
+    if (!vector)
+    {
+        tile.Picture = QImage::fromData(data);
+        return !tile.Picture.isNull();
+    }
+    const int nearer = std::max(0, key.Z - VectorZoom), stretch = 1 << nearer;
+    return NaviMap::Draw(data, key.Z - nearer, stretch, { key.X & (stretch - 1), key.Y & (stretch - 1) }, tile.Picture, tile.Labels);
+}
+
+GSITiles::State GSITiles::Get(const Key& key, Tile& tile)
 {
     const quint64 k = key.Packed();
-    if (const QImage* known = Memory.object(k)) { tile = *known; return State::Ready; }
+    if (const Tile* known = Memory.object(k)) { tile = *known; return State::Ready; }
     if (Loading.contains(k)) return State::Loading;
 
-    const QString path = FileFor(key);
-    const QFileInfo file(path);
-    QImage old;
-    if (file.exists() && old.load(path))
+    QFile file(FileFor(key));
+    Tile old;
+    bool any = false;
+    if (file.open(QIODevice::ReadOnly) && Decode(key, file.readAll(), old))
     {
-        Memory.insert(k, new QImage(old));
+        any = true;
+        Memory.insert(k, new Tile(old));
         tile = old;
-        if (file.lastModified().daysTo(QDateTime::currentDateTime()) < TileMaxAgeDays) return State::Ready;
+        if (QFileInfo(file).lastModified().daysTo(QDateTime::currentDateTime()) < TileMaxAgeDays) return State::Ready;
     }
 
     const qint64 now = QDateTime::currentSecsSinceEpoch();
     if (Failed.contains(k) && now - Failed[k] < RetrySeconds)
-        return old.isNull() ? State::Missing : State::Ready;
+        return any ? State::Ready : State::Missing;
 
-    QNetworkRequest request(QUrl(QStringLiteral("https://cyberjapandata.gsi.go.jp/xyz/pale/%1/%2/%3.png")
-                                 .arg(key.Z).arg(key.X).arg(key.Y)));
+    Load(key, key);
+    return any ? State::Ready : State::Loading;
+}
+
+void GSITiles::Load(const Key& key, const Key& wanted)
+{
+    const quint64 k = wanted.Packed();
+    bool vector;
+    QNetworkRequest request(QUrl("https://cyberjapandata.gsi.go.jp/xyz/" + Source(key, vector)));
     request.setHeader(QNetworkRequest::UserAgentHeader, "melonDS/" MELONDS_VERSION " (Kuruma de DS car navi)");
     QNetworkReply* reply = Network->get(request);
     Loading.insert(k);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, k, path]()
+    connect(reply, &QNetworkReply::finished, this, [this, reply, key, wanted, k]()
     {
         reply->deleteLater();
-        Loading.remove(k);
-
         const QByteArray data = reply->error() == QNetworkReply::NoError ? reply->readAll() : QByteArray();
-        QImage loaded = QImage::fromData(data);
-        if (loaded.isNull())
+        Tile loaded;
+        if (data.isEmpty() || !Decode(key, data, loaded))
         {
             if (Failed.isEmpty())
                 Log(LogLevel::Warn, "Car navi: no map from %s: %s\n", reply->url().toString().toUtf8().constData(),
                     reply->errorString().toUtf8().constData());
+            // better a map in Japanese than none
+            if (key.English) { Load({ key.Z, key.X, key.Y, false }, wanted); return; }
             Failed[k] = QDateTime::currentSecsSinceEpoch();
         }
         else
         {
             Failed.remove(k);
-            Memory.insert(k, new QImage(loaded));
+            Memory.insert(k, new Tile(loaded));
+            const QString path = FileFor(key);
             QDir().mkpath(QFileInfo(path).path());
             QSaveFile out(path);
             if (out.open(QIODevice::WriteOnly)) { out.write(data); out.commit(); }
         }
+        Loading.remove(k);
         emit Finished(k);
     });
-    return old.isNull() ? State::Loading : State::Ready;
 }
 
 // ---- the link
@@ -244,6 +287,7 @@ void CarNaviLink::StartMap(int slot, quint64 id, double latitude, double longitu
     job.ID = id;
     job.Latitude = latitude;
     job.Longitude = longitude;
+    job.English = GSITiles::English;
 
     double north, south, west, east;
     CarNavi::MapPixelPosition(latitude, longitude, 0, 0, north, west);
@@ -254,11 +298,11 @@ void CarNaviLink::StartMap(int slot, quint64 id, double latitude, double longitu
     job.Y0 = (int)std::floor(TileY(north, MapZoom) - 0.02);
     job.Y1 = (int)std::floor(TileY(south, MapZoom) + 0.02);
 
-    QImage tile;
+    GSITiles::Tile tile;
     for (int y = job.Y0; y <= job.Y1; y++)
         for (int x = job.X0; x <= job.X1; x++)
         {
-            GSITiles::Key key { MapZoom, x, y };
+            GSITiles::Key key { MapZoom, x, y, job.English };
             if (GSITiles::Shared()->Get(key, tile) == GSITiles::State::Loading) job.Waiting.insert(key.Packed());
         }
     if (job.Waiting.isEmpty()) Compose(slot);
@@ -278,23 +322,37 @@ void CarNaviLink::Compose(int slot)
 
     // tiles that could not be loaded (much of the sea has none) stay white
     const int w = job.X1 - job.X0 + 1, h = job.Y1 - job.Y0 + 1;
-    auto tiles = std::make_shared<std::vector<QImage>>(w * h);
+    auto whole = std::make_shared<QImage>(w * 256, h * 256, QImage::Format_RGB32);
+    whole->fill(Qt::white);
+    auto labels = std::make_shared<std::vector<MapLabel>>();
+    QPainter paint(whole.get());
     bool any = false;
     for (int i = 0; i < w * h; i++)
     {
-        QImage tile;
-        if (GSITiles::Shared()->Get({ MapZoom, job.X0 + i % w, job.Y0 + i / w }, tile) == GSITiles::State::Ready)
+        GSITiles::Tile tile;
+        if (GSITiles::Shared()->Get({ MapZoom, job.X0 + i % w, job.Y0 + i / w, job.English }, tile) != GSITiles::State::Ready) continue;
+        const QPoint corner(i % w * 256, i / w * 256);
+        paint.drawImage(corner, tile.Picture);
+        for (MapLabel& l : tile.Labels)
         {
-            (*tiles)[i] = tile.convertToFormat(QImage::Format_RGB32);
-            any = true;
+            l.At += corner;
+            labels->push_back(l);
         }
+        any = true;
     }
+    paint.end();
     // with nothing at all to show, the unit draws its own blank grid
     if (!any) return;
 
     // a million pixels: not on the UI thread
     QThreadPool::globalInstance()->start(QRunnable::create([=]()
     {
+        if (!labels->empty())
+        {
+            QPainter over(whole.get());
+            NaviMap::DrawLabels(over, *labels);
+        }
+
         constexpr int size = CarNavi::MapSize;
         std::vector<u8> pixels((size_t)size * size, CarNavi::NearestColor(255, 255, 255));
         QHash<QRgb, u8> palette;
@@ -322,9 +380,7 @@ void CarNaviLink::Compose(int slot)
                         const int px = (int)(x00 + (x10 - x00) * x / step + (x01 - x00) * y / step);
                         const int py = (int)(y00 + (y10 - y00) * x / step + (y01 - y00) * y / step);
                         if (px < 0 || py < 0 || px >= w * 256 || py >= h * 256) continue;
-                        const QImage& tile = (*tiles)[(py >> 8) * w + (px >> 8)];
-                        if (tile.isNull()) continue;
-                        const QRgb rgb = tile.pixel(px & 255, py & 255);
+                        const QRgb rgb = whole->pixel(px, py);
                         auto known = palette.constFind(rgb);
                         const u8 c = known != palette.constEnd() ? *known :
                             *palette.insert(rgb, CarNavi::NearestColor(qRed(rgb), qGreen(rgb), qBlue(rgb)));

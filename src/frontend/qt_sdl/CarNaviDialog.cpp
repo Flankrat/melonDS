@@ -116,16 +116,26 @@ void NaviMapView::paintEvent(QPaintEvent*)
     const int x0 = (int)std::floor(corner.x() / 256), x1 = (int)std::floor((corner.x() + width()) / 256);
     const int y0 = (int)std::floor(corner.y() / 256), y1 = (int)std::floor((corner.y() + height()) / 256);
     bool missing = false;
+    std::vector<MapLabel> labels;
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++)
         {
             if (x < 0 || y < 0 || x >= (1 << Zoom) || y >= (1 << Zoom)) continue;
-            QImage tile;
-            const auto state = GSITiles::Shared()->Get({ Zoom, x, y }, tile);
+            GSITiles::Tile tile;
+            const auto state = GSITiles::Shared()->Get({ Zoom, x, y, GSITiles::English }, tile);
             if (state == GSITiles::State::Ready)
-                p.drawImage(QPointF(std::round(x * 256 - corner.x()), std::round(y * 256 - corner.y())), tile);
+            {
+                const QPointF at(std::round(x * 256 - corner.x()), std::round(y * 256 - corner.y()));
+                p.drawImage(at, tile.Picture);
+                for (MapLabel& l : tile.Labels)
+                {
+                    l.At += at;
+                    labels.push_back(l);
+                }
+            }
             else if (state == GSITiles::State::Missing) missing = true;
         }
+    if (!labels.empty()) NaviMap::DrawLabels(p, std::move(labels));
 
     p.setRenderHint(QPainter::Antialiasing);
     p.save();
@@ -236,6 +246,11 @@ CarNaviDialog::CarNaviDialog(QWidget* parent) : QDialog(parent)
     chkPower = new QCheckBox(tr("Navigation unit switched on"));
     chkPower->setToolTip(tr("Kuruma de DS connects to this unit over Bluetooth, and gets its position and maps from it."));
 
+    chkEnglish = new QCheckBox(tr("Map names in English"));
+    chkEnglish->setToolTip(tr("Draws the maps, here and in the game, with names in Latin letters.\n"
+                              "The game asks for new maps as the car moves on."));
+    chkEnglish->setChecked(GSITiles::English);
+
     cbPlace = new QComboBox;
     cbPlace->setMaxVisibleItems(20);
     cbPlace->addItem(tr("Go to..."));
@@ -302,6 +317,7 @@ CarNaviDialog::CarNaviDialog(QWidget* parent) : QDialog(parent)
 
     auto* side = new QVBoxLayout;
     side->addWidget(chkPower);
+    side->addWidget(chkEnglish);
     side->addWidget(where);
     side->addWidget(drive);
     side->addWidget(lblStatus);
@@ -326,6 +342,13 @@ CarNaviDialog::CarNaviDialog(QWidget* parent) : QDialog(parent)
     map->Center(spnLatitude->value(), spnLongitude->value(), 14);
 
     connect(chkPower, &QCheckBox::toggled, this, [this]() { Apply(); });
+    connect(chkEnglish, &QCheckBox::toggled, this, [this](bool on)
+    {
+        GSITiles::English = on;
+        emuInstance->getLocalConfig().SetBool("CarNavi.EnglishMap", on);
+        Config::Save();
+        map->update();
+    });
     connect(sldSpeed, &QSlider::valueChanged, this, [this]() { Apply(); });
     connect(dlHeading, &QDial::valueChanged, this, [this]() { Apply(); });
     connect(spnLatitude, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this]() { Apply(); });
